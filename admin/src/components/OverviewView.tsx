@@ -1,5 +1,5 @@
 import React from 'react';
-import { ArrowUpRight } from 'lucide-react';
+import { ArrowUpRight, Bike, Map as MapIcon, Receipt, Sliders } from 'lucide-react';
 import type { SandboxDatabase } from '../data/seedDilla';
 import { formatAddisShortTime, formatBirr, getDriverStatusLabel } from '../utils/format';
 import { DillaMapCanvas } from './DillaMapCanvas';
@@ -42,16 +42,54 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Dilla Operations Overview
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Live fleet availability, active trip vectors, and daily settlement totals (Africa/Addis_Ababa)
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Operations Overview
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Daily summary of online drivers, live trips, safety alerts, and fares in Dilla.
+          </p>
+        </div>
+
+        {/* Clean Quick Shortcuts */}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => onNavigate('map')}
+            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <MapIcon className="w-3.5 h-3.5" />
+            <span>Live Map</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('drivers')}
+            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Bike className="w-3.5 h-3.5" />
+            <span>Drivers</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('payments')}
+            className="px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Receipt className="w-3.5 h-3.5" />
+            <span>Disputes</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigate('fares')}
+            className="px-3.5 py-2 text-xs font-medium text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
+          >
+            <Sliders className="w-3.5 h-3.5" />
+            <span>Adjust Fares</span>
+          </button>
+        </div>
       </div>
 
-      {/* KPI Strip (Clickable Drilldowns) */}
+      {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <button
           type="button"
@@ -76,14 +114,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
           className="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-xl p-5 space-y-1.5 transition-colors group"
         >
           <div className="flex items-center justify-between text-sm font-medium text-slate-500 dark:text-slate-400">
-            <span>Active Rides</span>
+            <span>Active Trips</span>
             <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
           <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {activeRides.length}
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {stalledRidesCount} stalled · {db.rides.length} total logged
+            {stalledRidesCount} stalled · {db.rides.length} total trips
           </div>
         </button>
 
@@ -93,24 +131,24 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
           className="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-xl p-5 space-y-1.5 transition-colors group"
         >
           <div className="flex items-center justify-between text-sm font-medium text-slate-500 dark:text-slate-400">
-            <span>Today&apos;s Fares &amp; Commission</span>
+            <span>Fares &amp; Commission</span>
             <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
           <div className="text-3xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100">
             {formatBirr(totalCompletedSantim)}
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            Commission: {formatBirr(totalCommissionSantim)} · Unpaid: {formatBirr(unpaidCommissionSantim)}
+            Fee: {formatBirr(totalCommissionSantim)} · Due: {formatBirr(unpaidCommissionSantim)}
           </div>
         </button>
 
         <button
           type="button"
-          onClick={() => onNavigate(openSos > 0 ? 'sos' : 'rides')}
+          onClick={() => onNavigate(openSos > 0 ? 'sos' : 'payments')}
           className="text-left bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-xl p-5 space-y-1.5 transition-colors group"
         >
           <div className="flex items-center justify-between text-sm font-medium text-slate-500 dark:text-slate-400">
-            <span>Queues Requiring Action</span>
+            <span>Needs Attention</span>
             <ArrowUpRight className="w-4 h-4 opacity-0 group-hover:opacity-100 transition-opacity" />
           </div>
           <div
@@ -121,21 +159,25 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
             {openSos + openDisputes}
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-            {openSos} SOS · {openDisputes} Open Disputes
+            {openSos} SOS Alerts · {openDisputes} Fare Disputes
           </div>
         </button>
       </div>
 
-      {/* Operational Distribution Bars (Real Fleet & Trip Data) */}
+      {/* Breakdown Strip */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Fleet Availability Breakdown
+              Fleet Status
             </h2>
-            <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-              {db.drivers.length} registered drivers
-            </span>
+            <button
+              type="button"
+              onClick={() => onNavigate('drivers')}
+              className="text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Manage Drivers
+            </button>
           </div>
           <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded overflow-hidden flex">
             <div style={{ width: `${(readyCount / totalDrivers) * 100}%` }} className="bg-emerald-600" />
@@ -155,7 +197,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-amber-500 shrink-0" />
-              <span>Pay lock {paymentPendingCount}</span>
+              <span>Cash wait {paymentPendingCount}</span>
             </div>
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-xs bg-red-600 shrink-0" />
@@ -171,10 +213,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5 space-y-3.5">
           <div className="flex items-center justify-between">
             <h2 className="text-sm font-semibold text-slate-900 dark:text-slate-100">
-              Ride Pipeline &amp; Weekly Settlement
+              Trip Completion &amp; Weekly Settlement
             </h2>
             <span className="text-xs font-mono tabular-nums text-slate-500 dark:text-slate-400">
-              Settled: {formatBirr(paidCommissionSantim)}
+              Collected: {formatBirr(paidCommissionSantim)}
             </span>
           </div>
           <div className="h-2.5 w-full bg-slate-100 dark:bg-slate-800 rounded overflow-hidden flex">
@@ -209,19 +251,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
           <div className="flex items-center justify-between gap-3">
             <div>
               <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Live Fleet &amp; Restricted Zones Map
+                Dilla Live Map Preview
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Click any driver dot, active route, or gate marker to inspect details.
+                Click any driver, trip route, or gate for details.
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onNavigate('fares')}
-              className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
-            >
-              Edit Zones
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => onNavigate('map')}
+                className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
+              >
+                Full Map
+              </button>
+              <button
+                type="button"
+                onClick={() => onNavigate('zones')}
+                className="text-sm font-medium text-slate-600 dark:text-slate-300 hover:underline whitespace-nowrap"
+              >
+                Edit Zones
+              </button>
+            </div>
           </div>
           <DillaMapCanvas
             zones={db.restricted_zones}
@@ -230,28 +281,28 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
             drivers={db.drivers}
             profiles={db.profiles}
             rides={db.rides}
-            heightClass="h-[420px]"
+            heightClass="h-[400px]"
           />
         </div>
 
         <div className="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden flex flex-col">
           <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
             <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Recent &amp; Active Rides
+              Recent Trips
             </h2>
             <button
               type="button"
               onClick={() => onNavigate('rides')}
               className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline whitespace-nowrap"
             >
-              View All
+              All Trips
             </button>
           </div>
 
           <div className="divide-y divide-slate-200 dark:divide-slate-800 flex-1">
             {db.rides.length === 0 ? (
               <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-                No rides recorded yet.
+                No trips recorded yet.
               </div>
             ) : (
               db.rides.slice(0, 6).map((ride) => (
@@ -263,7 +314,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-xs font-mono font-semibold text-slate-900 dark:text-slate-100">
-                      {ride.status}
+                      {ride.status.replace(/_/g, ' ')}
                       {ride.stalled ? ' · STALLED' : ''}
                     </span>
                     <span className="text-sm font-mono font-semibold tabular-nums text-slate-800 dark:text-slate-200">
@@ -274,7 +325,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({ db, onNavigate, onIn
                     {ride.pickup_address} -&gt; {ride.destination_address}
                   </div>
                   <div className="text-xs text-slate-500 dark:text-slate-400 font-mono tabular-nums">
-                    {ride.driver_snapshot?.name || 'Unassigned'} · {formatAddisShortTime(ride.created_at)}
+                    {ride.driver_snapshot?.name || 'Waiting for driver'} · {formatAddisShortTime(ride.created_at)}
                   </div>
                 </button>
               ))

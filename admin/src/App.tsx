@@ -3,33 +3,58 @@ import {
   AlertTriangle,
   Bike,
   CheckCircle2,
+  DollarSign,
   FileText,
+  History,
   LayoutDashboard,
   LogIn,
   LogOut,
+  Map as MapIcon,
   MapPin,
   Menu,
   Moon,
-  Receipt,
+  Navigation,
   RefreshCw,
+  Scale,
+  Settings as SettingsIcon,
   ShieldAlert,
   Sliders,
   Sun,
   Terminal,
+  Users,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
+import { AuditLogView } from './components/AuditLogView';
 import { DevTestConsoleView } from './components/DevTestConsoleView';
 import { DriversView } from './components/DriversView';
-import { FaresZonesView } from './components/FaresZonesView';
+import { FaresView } from './components/FaresView';
+import { LiveMapView } from './components/LiveMapView';
 import { OverviewView } from './components/OverviewView';
-import { RidesPaymentsView } from './components/RidesPaymentsView';
+import { PassengersView } from './components/PassengersView';
+import { PaymentsDisputesView } from './components/PaymentsDisputesView';
+import { RidesView } from './components/RidesView';
+import { SettingsView } from './components/SettingsView';
 import { SosBoardView } from './components/SosBoardView';
-import { StatementsAuditView } from './components/StatementsAuditView';
+import { StatementsView } from './components/StatementsView';
+import { ZonesGatesView } from './components/ZonesGatesView';
 import { backend, isSupabaseConfigured, type BackendMode } from './services/dillaBackend';
 
-type NavTab = 'overview' | 'sos' | 'drivers' | 'rides' | 'fares' | 'statements' | 'dev';
+type NavTab =
+  | 'overview'
+  | 'map'
+  | 'sos'
+  | 'drivers'
+  | 'passengers'
+  | 'rides'
+  | 'payments'
+  | 'statements'
+  | 'fares'
+  | 'zones'
+  | 'settings'
+  | 'audit'
+  | 'dev';
 
 const DEV_CONSOLE_ENABLED =
   import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEV_CONSOLE === 'true';
@@ -46,12 +71,18 @@ function getInitialTab(): NavTab {
 
 const TAB_TITLES: Record<NavTab, string> = {
   overview: 'Operations Overview',
-  sos: '24/7 Emergency SOS Board',
+  map: 'Live Dispatch Map',
+  sos: 'Emergency SOS Board',
   drivers: 'Drivers & Approvals',
-  rides: 'Rides & Payment Disputes',
-  fares: 'Fares, Settings & Zones',
-  statements: 'Weekly Statements & Audit',
-  dev: 'Dev Console & Test Matrix',
+  passengers: 'Passengers',
+  rides: 'Trips & Stalled Queue',
+  payments: 'Payments & Disputes',
+  statements: 'Weekly Statements',
+  fares: 'Fares & Pricing',
+  zones: 'Zones & Pickup Gates',
+  settings: 'System Settings',
+  audit: 'Admin Audit Log',
+  dev: 'Dev Test Console',
 };
 
 function formatAddisClock(now: Date): string {
@@ -130,6 +161,7 @@ export function App() {
   const openSosAlerts = db.sos_alerts.filter((s) => s.status === 'OPEN');
   const openDisputesCount = db.disputes.filter((d) => d.status === 'OPEN').length;
   const pendingDriversCount = db.drivers.filter((d) => d.approval === 'PENDING').length;
+  const stalledRidesCount = db.rides.filter((r) => r.stalled).length;
 
   const unlockAudio = () => {
     try {
@@ -192,29 +224,60 @@ export function App() {
     }
   };
 
-  const navItems: Array<{
+  interface NavItem {
     id: NavTab;
     label: string;
     icon: React.FC<{ className?: string }>;
     badge?: number;
     urgent?: boolean;
-  }> = [
-    { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+  }
+
+  const navGroups: Array<{ title: string; items: NavItem[] }> = [
     {
-      id: 'sos',
-      label: '24/7 SOS Board',
-      icon: ShieldAlert,
-      badge: openSosAlerts.length,
-      urgent: openSosAlerts.length > 0,
+      title: 'Dispatch & Safety',
+      items: [
+        { id: 'overview', label: 'Overview', icon: LayoutDashboard },
+        { id: 'map', label: 'Live Map', icon: MapIcon },
+        {
+          id: 'sos',
+          label: 'Emergency SOS',
+          icon: ShieldAlert,
+          badge: openSosAlerts.length,
+          urgent: openSosAlerts.length > 0,
+        },
+      ],
     },
-    { id: 'drivers', label: 'Drivers', icon: Bike, badge: pendingDriversCount },
-    { id: 'rides', label: 'Rides & Disputes', icon: Receipt, badge: openDisputesCount },
-    { id: 'fares', label: 'Fares & Zones', icon: MapPin },
-    { id: 'statements', label: 'Statements & Audit', icon: FileText },
+    {
+      title: 'Fleet & Riders',
+      items: [
+        { id: 'drivers', label: 'Drivers', icon: Bike, badge: pendingDriversCount },
+        { id: 'passengers', label: 'Passengers', icon: Users },
+      ],
+    },
+    {
+      title: 'Trips & Money',
+      items: [
+        { id: 'rides', label: 'Trips', icon: Navigation, badge: stalledRidesCount },
+        { id: 'payments', label: 'Payments & Disputes', icon: Scale, badge: openDisputesCount },
+        { id: 'statements', label: 'Weekly Statements', icon: FileText },
+      ],
+    },
+    {
+      title: 'Rules & System',
+      items: [
+        { id: 'fares', label: 'Fares & Pricing', icon: DollarSign },
+        { id: 'zones', label: 'Zones & Gates', icon: MapPin },
+        { id: 'settings', label: 'System Settings', icon: SettingsIcon },
+        { id: 'audit', label: 'Audit Log', icon: History },
+      ],
+    },
   ];
 
   if (DEV_CONSOLE_ENABLED) {
-    navItems.push({ id: 'dev', label: 'Dev Test Console', icon: Terminal });
+    navGroups.push({
+      title: 'Testing',
+      items: [{ id: 'dev', label: 'Dev Test Console', icon: Terminal }],
+    });
   }
 
   const navigateTo = (tab: NavTab) => {
@@ -230,7 +293,7 @@ export function App() {
             Dilla Ride Admin
           </div>
           <div className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-            Contract v2.0 · Dilla, ET
+            Dilla, Ethiopia
           </div>
         </div>
         <button
@@ -243,49 +306,56 @@ export function App() {
         </button>
       </div>
 
-      <nav className="flex-1 p-4 space-y-1.5">
-        {navItems.map((item) => {
-          const Icon = item.icon;
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => navigateTo(item.id)}
-              className={`w-full px-3.5 py-2.5 text-sm font-medium rounded-lg flex items-center justify-between gap-2.5 transition-colors ${
-                active
-                  ? 'bg-slate-900 text-white dark:bg-blue-600'
-                  : item.urgent
-                    ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
-              }`}
-            >
-              <span className="inline-flex items-center gap-3 truncate">
-                <Icon className="w-4 h-4 shrink-0" />
-                <span className="truncate">{item.label}</span>
-              </span>
-              {typeof item.badge === 'number' && item.badge > 0 && (
-                <span
-                  className={`px-2 py-0.5 text-xs font-mono tabular-nums rounded ${
-                    item.urgent
-                      ? 'bg-red-600 text-white'
-                      : active
-                        ? 'bg-white/20 text-white'
-                        : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+      <nav className="flex-1 overflow-y-auto px-3.5 py-4 space-y-5">
+        {navGroups.map((group) => (
+          <div key={group.title} className="space-y-1">
+            <div className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400 dark:text-slate-500">
+              {group.title}
+            </div>
+            {group.items.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => navigateTo(item.id)}
+                  className={`w-full px-3 py-2 text-sm font-medium rounded-lg flex items-center justify-between gap-2.5 transition-colors ${
+                    active
+                      ? 'bg-slate-900 text-white dark:bg-blue-600'
+                      : item.urgent
+                        ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 hover:bg-red-100'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                   }`}
                 >
-                  {item.badge}
-                </span>
-              )}
-            </button>
-          );
-        })}
+                  <span className="inline-flex items-center gap-2.5 truncate">
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{item.label}</span>
+                  </span>
+                  {typeof item.badge === 'number' && item.badge > 0 && (
+                    <span
+                      className={`px-2 py-0.5 text-xs font-mono tabular-nums rounded ${
+                        item.urgent
+                          ? 'bg-red-600 text-white'
+                          : active
+                            ? 'bg-white/20 text-white'
+                            : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200'
+                      }`}
+                    >
+                      {item.badge}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        ))}
       </nav>
 
       <div className="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3 text-xs">
         <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg space-y-2.5">
           <div className="flex items-center justify-between text-xs font-medium text-slate-600 dark:text-slate-400">
-            <span>Backend Source</span>
+            <span>Data Mode</span>
             <Sliders className="w-3.5 h-3.5" />
           </div>
           <div className="flex items-center gap-1.5">
@@ -321,9 +391,6 @@ export function App() {
 
           {isSupabaseConfigured && (
             <div className="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
-              <div className="text-[11px] font-mono text-slate-500 dark:text-slate-400 truncate">
-                {sbStatus.projectHost}
-              </div>
               {sbStatus.sessionEmail ? (
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 truncate">
@@ -401,7 +468,7 @@ export function App() {
             <div className="flex items-center gap-3 text-sm font-semibold">
               <ShieldAlert className="w-5 h-5 shrink-0" />
               <span>
-                ACTIVE EMERGENCY SOS ({openSosAlerts.length} unacknowledged) —{' '}
+                ACTIVE EMERGENCY SOS ({openSosAlerts.length} waiting) —{' '}
                 {openSosAlerts[0].ride_snapshot?.passenger_name ||
                   openSosAlerts[0].ride_snapshot?.driver_name ||
                   openSosAlerts[0].raised_by}
@@ -441,7 +508,13 @@ export function App() {
             >
               <Menu className="w-5 h-5" />
             </button>
-            <span className="hidden sm:inline">Dilla Ride Operations</span>
+            <button
+              type="button"
+              onClick={() => setActiveTab('overview')}
+              className="hidden sm:inline hover:text-slate-900 dark:hover:text-slate-100"
+            >
+              Dilla Ride
+            </button>
             <span className="hidden sm:inline mx-1 text-slate-300 dark:text-slate-700">/</span>
             <span className="text-slate-900 dark:text-slate-100 font-semibold truncate">
               {TAB_TITLES[activeTab]}
@@ -460,14 +533,14 @@ export function App() {
                 className="px-3 py-1.5 border border-slate-300 dark:border-slate-700 rounded-lg inline-flex items-center gap-1.5 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 whitespace-nowrap"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${syncing ? 'animate-spin' : ''}`} />
-                <span>Sync</span>
+                <span>Refresh</span>
               </button>
             )}
             <span className="hidden sm:inline font-mono tabular-nums text-slate-500 dark:text-slate-400">
               Addis {nowClock}
             </span>
             <span className="font-mono text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">
-              {mode === 'supabase' ? 'Live Supabase' : 'Contract Sandbox'}
+              {mode === 'supabase' ? 'Live Supabase' : 'Sandbox Data'}
             </span>
           </div>
         </header>
@@ -489,8 +562,8 @@ export function App() {
               )}
               <span className="truncate">
                 {sbStatus.missingTables.length > 0
-                  ? `Connected to ${sbStatus.projectHost} (${sbStatus.syncedTables.length}/13 tables synced; awaiting schema migration or RLS for: ${sbStatus.missingTables.slice(0, 4).join(', ')}${sbStatus.missingTables.length > 4 ? ` +${sbStatus.missingTables.length - 4} more` : ''})`
-                  : `Connected to ${sbStatus.projectHost} — all ${sbStatus.syncedTables.length} Contract v2.0 tables synced.`}
+                  ? `Connected to ${sbStatus.projectHost} (${sbStatus.syncedTables.length}/13 tables ready; awaiting database setup for: ${sbStatus.missingTables.slice(0, 4).join(', ')}${sbStatus.missingTables.length > 4 ? ` +${sbStatus.missingTables.length - 4} more` : ''})`
+                  : `Connected to ${sbStatus.projectHost} — all ${sbStatus.syncedTables.length} live tables synced.`}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0">
@@ -511,7 +584,7 @@ export function App() {
                 onClick={() => backend.setMode('sandbox')}
                 className="px-2.5 py-1 font-medium bg-slate-900 text-white dark:bg-blue-600 rounded hover:opacity-90 whitespace-nowrap"
               >
-                Use Contract Sandbox
+                Use Sandbox Data
               </button>
             </div>
           </div>
@@ -528,6 +601,16 @@ export function App() {
               }}
             />
           )}
+          {activeTab === 'map' && (
+            <LiveMapView
+              db={db}
+              onInspectRide={(rideId) => {
+                setInspectRideId(rideId);
+                setActiveTab('rides');
+              }}
+              onOpenZones={() => setActiveTab('zones')}
+            />
+          )}
           {activeTab === 'sos' && (
             <SosBoardView
               db={db}
@@ -536,15 +619,20 @@ export function App() {
             />
           )}
           {activeTab === 'drivers' && <DriversView db={db} />}
+          {activeTab === 'passengers' && <PassengersView db={db} />}
           {activeTab === 'rides' && (
-            <RidesPaymentsView
+            <RidesView
               db={db}
               initialSearch={inspectRideId}
               onConsumeInitialSearch={() => setInspectRideId(undefined)}
             />
           )}
-          {activeTab === 'fares' && <FaresZonesView db={db} />}
-          {activeTab === 'statements' && <StatementsAuditView db={db} />}
+          {activeTab === 'payments' && <PaymentsDisputesView db={db} />}
+          {activeTab === 'statements' && <StatementsView db={db} />}
+          {activeTab === 'fares' && <FaresView db={db} />}
+          {activeTab === 'zones' && <ZonesGatesView db={db} />}
+          {activeTab === 'settings' && <SettingsView db={db} />}
+          {activeTab === 'audit' && <AuditLogView db={db} />}
           {activeTab === 'dev' && DEV_CONSOLE_ENABLED && <DevTestConsoleView db={db} />}
         </main>
       </div>
