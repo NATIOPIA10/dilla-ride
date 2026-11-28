@@ -107,7 +107,7 @@ export const SosBoardView: React.FC<SosBoardViewProps> = ({ db, alarmMuted, onTo
             24/7 Emergency SOS Board
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Active alerts sound a repeating alarm until acknowledged. All times in Africa/Addis_Ababa.
+            Active alerts sound a repeating siren until acknowledged. Call rider and driver before marking resolved.
           </p>
         </div>
 

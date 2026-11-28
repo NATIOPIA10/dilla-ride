@@ -190,7 +190,7 @@ export const DriversView: React.FC<DriversViewProps> = ({ db }) => {
             Drivers &amp; Approvals
           </h1>
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Create accounts, approve documents, filter live presence states, or block accounts.
+            Add new riders, verify licenses, check live availability, or manage access.
           </p>
         </div>
 
@@ -209,14 +209,14 @@ export const DriversView: React.FC<DriversViewProps> = ({ db }) => {
             className="px-4 py-2.5 text-sm font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
           >
             <Plus className="w-4 h-4" />
-            <span>{showCreate ? 'Close Form' : 'Create Driver'}</span>
+            <span>{showCreate ? 'Close Form' : 'Add New Driver'}</span>
           </button>
         </div>
       </div>
 
       {errorMsg && (
         <div className="px-4 py-3 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg">
-          Error code: <span className="font-mono font-semibold">{errorMsg}</span>
+          {errorMsg}
         </div>
       )}
       {noticeMsg && (
@@ -231,7 +231,7 @@ export const DriversView: React.FC<DriversViewProps> = ({ db }) => {
           className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6 space-y-4"
         >
           <div className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            New Driver Account (createDriver)
+            Register a New Driver
           </div>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-3.5">
             <input

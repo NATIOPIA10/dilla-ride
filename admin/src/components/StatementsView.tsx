@@ -1,18 +1,16 @@
 import React, { useMemo, useState } from 'react';
-import { Check, ChevronDown, ChevronRight, Download, Search } from 'lucide-react';
+import { Check, Download, Search } from 'lucide-react';
 import type { SandboxDatabase } from '../data/seedDilla';
 import { backend } from '../services/dillaBackend';
 import { downloadCsv, formatAddisTime, formatBirr } from '../utils/format';
 
-interface StatementsAuditViewProps {
+interface StatementsViewProps {
   db: SandboxDatabase;
 }
 
-export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) => {
+export const StatementsView: React.FC<StatementsViewProps> = ({ db }) => {
   const [weekFilter, setWeekFilter] = useState<string>('ALL');
-  const [actionFilter, setActionFilter] = useState<string>('ALL');
-  const [logSearch, setLogSearch] = useState('');
-  const [expandedLogId, setExpandedLogId] = useState<string | null>(null);
+  const [search, setSearch] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = useState<string | null>(null);
 
@@ -21,25 +19,19 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
   }, [db.weekly_statements]);
 
   const filteredStatements = useMemo(() => {
-    return db.weekly_statements.filter((s) => weekFilter === 'ALL' || s.week_id === weekFilter);
-  }, [db.weekly_statements, weekFilter]);
-
-  const auditActions = useMemo(() => {
-    return Array.from(new Set(db.audit_logs.map((a) => a.action))).sort();
-  }, [db.audit_logs]);
-
-  const filteredLogs = useMemo(() => {
-    const q = logSearch.trim().toLowerCase();
-    return db.audit_logs.filter((a) => {
-      if (actionFilter !== 'ALL' && a.action !== actionFilter) return false;
+    const q = search.trim().toLowerCase();
+    return db.weekly_statements.filter((s) => {
+      if (weekFilter !== 'ALL' && s.week_id !== weekFilter) return false;
       if (!q) return true;
+      const profile = db.profiles.find((p) => p.id === s.driver_id);
+      const driver = db.drivers.find((d) => d.id === s.driver_id);
       return (
-        a.action.toLowerCase().includes(q) ||
-        a.target.toLowerCase().includes(q) ||
-        JSON.stringify(a.after || {}).toLowerCase().includes(q)
+        (profile?.name || '').toLowerCase().includes(q) ||
+        (driver?.plate || '').toLowerCase().includes(q) ||
+        s.week_id.toLowerCase().includes(q)
       );
     });
-  }, [db.audit_logs, actionFilter, logSearch]);
+  }, [db.weekly_statements, db.profiles, db.drivers, weekFilter, search]);
 
   const summary = useMemo(() => {
     const unpaidSantim = filteredStatements
@@ -49,7 +41,8 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
       .filter((s) => s.status === 'PAID')
       .reduce((acc, s) => acc + s.commission_santim + s.adjustments_santim, 0);
     const adjustmentsSantim = filteredStatements.reduce((acc, s) => acc + s.adjustments_santim, 0);
-    return { unpaidSantim, paidSantim, adjustmentsSantim };
+    const unpaidCount = filteredStatements.filter((s) => s.status === 'UNPAID').length;
+    return { unpaidSantim, paidSantim, adjustmentsSantim, unpaidCount };
   }, [filteredStatements]);
 
   const handleExportStatementsCsv = () => {
@@ -75,28 +68,12 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
     );
   };
 
-  const handleExportLogsCsv = () => {
-    downloadCsv(
-      `dilla-audit-logs-${new Date().toISOString().slice(0, 10)}.csv`,
-      ['Timestamp', 'Actor Role', 'Actor ID', 'Action', 'Target', 'Before', 'After'],
-      filteredLogs.map((log) => [
-        log.created_at,
-        log.actor_role,
-        log.actor_id,
-        log.action,
-        log.target,
-        JSON.stringify(log.before),
-        JSON.stringify(log.after),
-      ])
-    );
-  };
-
   const handleMarkPaid = async (driverId: string, weekId: string) => {
     setErrorMsg(null);
     setNoticeMsg(null);
     try {
       await backend.markCommissionPaid({ driver_id: driverId, week_id: weekId });
-      setNoticeMsg(`Statement ${weekId} marked PAID.`);
+      setNoticeMsg(`Statement for ${weekId} marked as Paid.`);
     } catch (err: unknown) {
       setErrorMsg(err instanceof Error ? err.message : 'Failed to mark commission paid.');
     }
@@ -104,18 +81,29 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
-          Weekly Statements &amp; Audit Log
-        </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
-          Monday–Sunday ISO weeks in Africa/Addis_Ababa. Every admin action records immutable before/after audit snapshots.
-        </p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100">
+            Weekly Driver Statements
+          </h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400 mt-1">
+            Monday to Sunday weekly commission summaries (Addis Ababa time). Mark drivers as paid once cash is collected.
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleExportStatementsCsv}
+          className="px-3.5 py-2.5 text-sm font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-2 whitespace-nowrap"
+        >
+          <Download className="w-4 h-4" />
+          <span>Export CSV</span>
+        </button>
       </div>
 
       {errorMsg && (
         <div className="px-4 py-3 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg">
-          Error code: <span className="font-mono font-semibold">{errorMsg}</span>
+          {errorMsg}
         </div>
       )}
       {noticeMsg && (
@@ -124,16 +112,18 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
         </div>
       )}
 
-      {/* Settlement Summary Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
           <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Unpaid Commission Due</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400 mt-1">
             {formatBirr(summary.unpaidSantim)}
           </div>
+          <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+            {summary.unpaidCount} driver statements pending
+          </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Settled Commissions</div>
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Collected Commissions</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-emerald-600 dark:text-emerald-400 mt-1">
             {formatBirr(summary.paidSantim)}
           </div>
@@ -145,41 +135,37 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
           </div>
         </div>
         <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-5">
-          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Immutable Audit Events</div>
+          <div className="text-xs font-medium text-slate-500 dark:text-slate-400">Statements Listed</div>
           <div className="text-2xl font-bold font-mono tabular-nums text-slate-900 dark:text-slate-100 mt-1">
-            {db.audit_logs.length}
+            {filteredStatements.length}
           </div>
         </div>
       </div>
 
-      {/* Weekly Statements */}
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Driver Commission Statements (weekly_statements)
-          </h2>
-          <div className="flex items-center gap-2.5">
-            <select
-              value={weekFilter}
-              onChange={(e) => setWeekFilter(e.target.value)}
-              className="px-3.5 py-2 text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg"
-            >
-              <option value="ALL">All Weeks</option>
-              {weekIds.map((w) => (
-                <option key={w} value={w}>
-                  {w}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleExportStatementsCsv}
-              className="px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>CSV</span>
-            </button>
+          <div className="relative w-full sm:w-72">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search driver name or plate"
+              className="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg"
+            />
           </div>
+          <select
+            value={weekFilter}
+            onChange={(e) => setWeekFilter(e.target.value)}
+            className="px-3.5 py-2 text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg"
+          >
+            <option value="ALL">All Weeks</option>
+            {weekIds.map((w) => (
+              <option key={w} value={w}>
+                {w}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="overflow-x-auto">
@@ -188,8 +174,8 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
               <tr className="border-b border-slate-200 dark:border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                 <th className="px-5 py-3.5">Driver</th>
                 <th className="px-5 py-3.5">Week (Addis Ababa)</th>
-                <th className="px-5 py-3.5">Rides / Fares</th>
-                <th className="px-5 py-3.5">Commission + Adj</th>
+                <th className="px-5 py-3.5">Completed Trips</th>
+                <th className="px-5 py-3.5">Net Commission</th>
                 <th className="px-5 py-3.5">Status</th>
                 <th className="px-5 py-3.5 text-right">Action</th>
               </tr>
@@ -197,8 +183,8 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
             <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-sm">
               {filteredStatements.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-5 py-8 text-center text-slate-500 dark:text-slate-400">
-                    No statements for the selected week.
+                  <td colSpan={6} className="px-5 py-10 text-center text-slate-500 dark:text-slate-400">
+                    No weekly statements match the current filter.
                   </td>
                 </tr>
               ) : (
@@ -277,99 +263,6 @@ export const StatementsAuditView: React.FC<StatementsAuditViewProps> = ({ db }) 
               )}
             </tbody>
           </table>
-        </div>
-      </div>
-
-      {/* Audit Logs */}
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-            Admin Audit Log (audit_logs)
-          </h2>
-          <div className="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
-            <div className="relative flex-1 sm:w-64">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                value={logSearch}
-                onChange={(e) => setLogSearch(e.target.value)}
-                placeholder="Search target, action, note"
-                className="w-full pl-9 pr-3.5 py-2 text-sm bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-slate-900 dark:text-slate-100"
-              />
-            </div>
-            <select
-              value={actionFilter}
-              onChange={(e) => setActionFilter(e.target.value)}
-              className="px-3.5 py-2 text-sm font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg"
-            >
-              <option value="ALL">All Actions</option>
-              {auditActions.map((act) => (
-                <option key={act} value={act}>
-                  {act}
-                </option>
-              ))}
-            </select>
-            <button
-              type="button"
-              onClick={handleExportLogsCsv}
-              className="px-3 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg inline-flex items-center gap-1.5 whitespace-nowrap"
-            >
-              <Download className="w-3.5 h-3.5" />
-              <span>CSV</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="divide-y divide-slate-200 dark:divide-slate-800">
-          {filteredLogs.length === 0 ? (
-            <div className="px-5 py-8 text-center text-sm text-slate-500 dark:text-slate-400">
-              No audit log entries match the current filter.
-            </div>
-          ) : (
-            filteredLogs.map((log) => {
-              const expanded = expandedLogId === log.id;
-              return (
-                <div key={log.id} className="px-5 py-3.5 text-sm">
-                  <button
-                    type="button"
-                    onClick={() => setExpandedLogId(expanded ? null : log.id)}
-                    className="w-full flex flex-wrap items-center justify-between gap-2 text-left"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      {expanded ? (
-                        <ChevronDown className="w-4 h-4 text-slate-400" />
-                      ) : (
-                        <ChevronRight className="w-4 h-4 text-slate-400" />
-                      )}
-                      <span className="font-mono font-semibold text-slate-900 dark:text-slate-100">
-                        {log.action}
-                      </span>
-                      <span className="font-mono text-xs text-slate-500 dark:text-slate-400">{log.target}</span>
-                    </div>
-                    <span className="font-mono text-xs tabular-nums text-slate-500 dark:text-slate-400">
-                      {formatAddisTime(log.created_at)}
-                    </span>
-                  </button>
-                  {expanded && (
-                    <div className="mt-3 grid grid-cols-1 md:grid-cols-2 gap-3 font-mono text-xs">
-                      <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg overflow-x-auto">
-                        <div className="text-slate-500 dark:text-slate-400 mb-1">before</div>
-                        <pre className="text-slate-800 dark:text-slate-200">
-                          {JSON.stringify(log.before, null, 2)}
-                        </pre>
-                      </div>
-                      <div className="p-3 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg overflow-x-auto">
-                        <div className="text-slate-500 dark:text-slate-400 mb-1">after</div>
-                        <pre className="text-slate-800 dark:text-slate-200">
-                          {JSON.stringify(log.after, null, 2)}
-                        </pre>
-                      </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })
-          )}
         </div>
       </div>
     </div>
