@@ -1,0 +1,1 @@
+select id, role, name, phone, status from public.profiles;
