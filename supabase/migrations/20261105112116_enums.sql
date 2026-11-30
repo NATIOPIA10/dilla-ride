@@ -5,7 +5,7 @@
 create extension if not exists postgis with schema extensions;
 
 -- 2.1 Roles and status
-create type app_role as enum ('PASSENGER', 'DRIVER', 'ADMIN');
+create type role as enum ('PASSENGER', 'DRIVER', 'ADMIN');
 create type user_status as enum ('ACTIVE', 'BLOCKED');
 create type driver_approval as enum ('PENDING', 'APPROVED', 'REJECTED');
 create type driver_availability as enum ('OFFLINE', 'READY', 'ON_RIDE', 'PAYMENT_PENDING');
