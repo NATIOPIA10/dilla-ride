@@ -28,8 +28,8 @@ import kotlinx.coroutines.launch
 @Composable
 fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
     val logoAlpha = remember { Animatable(0f) }
-    val logoScale = remember { Animatable(0.4f) }
-    val verticalOffset = remember { Animatable(28f) }
+    val logoScale = remember { Animatable(0.28f) }
+    val verticalOffset = remember { Animatable(34f) }
 
     LaunchedEffect(Unit) {
         coroutineScope {
@@ -37,7 +37,7 @@ fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
                 logoAlpha.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(
-                        durationMillis = 850,
+                        durationMillis = 1_200,
                         easing = FastOutSlowInEasing
                     )
                 )
@@ -45,9 +45,9 @@ fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
 
             launch {
                 verticalOffset.animateTo(
-                    targetValue = -8f,
+                    targetValue = -4f,
                     animationSpec = tween(
-                        durationMillis = 1_050,
+                        durationMillis = 1_400,
                         easing = FastOutSlowInEasing
                     )
                 )
@@ -58,36 +58,36 @@ fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
                 logoScale.animateTo(
                     targetValue = 1.08f,
                     animationSpec = tween(
-                        durationMillis = 760,
+                        durationMillis = 1_200,
                         easing = FastOutSlowInEasing
                     )
                 )
                 logoScale.animateTo(
                     targetValue = 1f,
+                    animationSpec = tween(
+                        durationMillis = 400,
+                        easing = FastOutSlowInEasing
+                    )
+                )
+                delay(180)
+                logoScale.animateTo(
+                    targetValue = 1.035f,
                     animationSpec = tween(
                         durationMillis = 260,
                         easing = FastOutSlowInEasing
                     )
                 )
-                delay(120)
-                logoScale.animateTo(
-                    targetValue = 1.035f,
-                    animationSpec = tween(
-                        durationMillis = 180,
-                        easing = FastOutSlowInEasing
-                    )
-                )
                 logoScale.animateTo(
                     targetValue = 1f,
                     animationSpec = tween(
-                        durationMillis = 240,
+                        durationMillis = 320,
                         easing = FastOutSlowInEasing
                     )
                 )
             }
         }
 
-        delay(500)
+        delay(1_000)
         onAnimationComplete()
     }
 
@@ -114,8 +114,8 @@ fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
                     .fillMaxSize()
                     .graphicsLayer {
                         alpha = logoAlpha.value
-                        scaleX = 1.6f * logoScale.value
-                        scaleY = 1.6f * logoScale.value
+                        scaleX = 1.35f * logoScale.value
+                        scaleY = 1.35f * logoScale.value
                         translationY = verticalOffset.value * density
                     },
                 contentScale = ContentScale.Fit
