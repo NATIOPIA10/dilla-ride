@@ -1,3 +1,36 @@
 <resources>
     <string name="app_name">Dilla Ride</string>
+    <string name="language_label">Language</string>
+    <string name="language_english">English</string>
+    <string name="language_amharic">Amharic</string>
+    <string name="brand_logo_description">Dilla Ride logo</string>
+    <string name="brand_title">DILLA RIDE</string>
+    <string name="passenger_label">PASSENGER</string>
+    <string name="phone_welcome">Welcome to Dilla Ride</string>
+    <string name="phone_subtitle">Enter your phone number to get started.</string>
+    <string name="phone_label">Phone number</string>
+    <string name="phone_placeholder">+2519XXXXXXXX</string>
+    <string name="phone_validation_empty">Enter your phone number with country code.</string>
+    <string name="phone_validation_invalid">Enter a valid international number, e.g. +2519XXXXXXXX.</string>
+    <string name="phone_country_code_hint">Include + and your country calling code.</string>
+    <string name="continue_button">Continue</string>
+    <string name="edit_phone_number">← Edit phone number</string>
+    <string name="otp_title">Verify your number</string>
+    <string name="otp_instruction">Enter the six-digit code for %1$s.</string>
+    <string name="otp_label">6-digit code</string>
+    <string name="otp_placeholder">•  •  •  •  •  •</string>
+    <string name="otp_validation_incomplete">Enter all six digits.</string>
+    <string name="verify_button">Verify</string>
+    <string name="auth_error_invalid_phone">Enter a valid phone number with country code.</string>
+    <string name="auth_error_otp_invalid">That code is incorrect. Check it and try again.</string>
+    <string name="auth_error_otp_expired">That code has expired. Request a new code.</string>
+    <string name="auth_error_otp_attempts_exceeded">Too many code attempts. Request a new code.</string>
+    <string name="auth_error_phone_is_driver">This phone number is registered to a driver. Use the driver app to sign in.</string>
+    <string name="auth_error_rate_limited">Too many requests. Please wait before trying again.</string>
+    <string name="auth_error_sms_send_failed">We couldn’t send the SMS. Please try again later.</string>
+    <string name="auth_error_permission_denied">This account does not have permission to use the passenger app.</string>
+    <string name="auth_error_unauthenticated">Please sign in again.</string>
+    <string name="auth_error_user_blocked">This account is blocked. Contact support for help.</string>
+    <string name="auth_error_name_required">Enter your name to continue.</string>
+    <string name="auth_error_unknown">Something went wrong. Please try again.</string>
 </resources>

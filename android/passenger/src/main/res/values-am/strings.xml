@@ -1,0 +1,36 @@
+<resources>
+    <string name="app_name">ዲላ ራይድ</string>
+    <string name="language_label">ቋንቋ</string>
+    <string name="language_english">እንግሊዝኛ</string>
+    <string name="language_amharic">አማርኛ</string>
+    <string name="brand_logo_description">የዲላ ራይድ አርማ</string>
+    <string name="brand_title">ዲላ ራይድ</string>
+    <string name="passenger_label">ተሳፋሪ</string>
+    <string name="phone_welcome">ወደ ዲላ ራይድ እንኳን በደህና መጡ</string>
+    <string name="phone_subtitle">ለመጀመር የስልክ ቁጥርዎን ያስገቡ።</string>
+    <string name="phone_label">ስልክ ቁጥር</string>
+    <string name="phone_placeholder">+2519XXXXXXXX</string>
+    <string name="phone_validation_empty">ከአገር መደወያ ኮድ ጋር የስልክ ቁጥርዎን ያስገቡ።</string>
+    <string name="phone_validation_invalid">ትክክለኛ ዓለም አቀፍ የስልክ ቁጥር ያስገቡ፣ ለምሳሌ +2519XXXXXXXX።</string>
+    <string name="phone_country_code_hint">+ እና የአገር መደወያ ኮድዎን ያካትቱ።</string>
+    <string name="continue_button">ቀጥል</string>
+    <string name="edit_phone_number">← የስልክ ቁጥር አርትዕ</string>
+    <string name="otp_title">የስልክ ቁጥርዎን ያረጋግጡ</string>
+    <string name="otp_instruction">ለ %1$s የተላከውን ስድስት አሃዝ OTP ኮድ ያስገቡ።</string>
+    <string name="otp_label">6 አሃዝ OTP ኮድ</string>
+    <string name="otp_placeholder">•  •  •  •  •  •</string>
+    <string name="otp_validation_incomplete">ስድስቱንም አሃዞች ያስገቡ።</string>
+    <string name="verify_button">አረጋግጥ</string>
+    <string name="auth_error_invalid_phone">ከአገር መደወያ ኮድ ጋር ትክክለኛ የስልክ ቁጥር ያስገቡ።</string>
+    <string name="auth_error_otp_invalid">ያስገቡት OTP ኮድ ትክክል አይደለም። ያረጋግጡና እንደገና ይሞክሩ።</string>
+    <string name="auth_error_otp_expired">የOTP ኮዱ ጊዜው አልፎበታል። አዲስ ኮድ ይጠይቁ።</string>
+    <string name="auth_error_otp_attempts_exceeded">የኮድ ሙከራ ገደቡን አልፈዋል። አዲስ ኮድ ይጠይቁ።</string>
+    <string name="auth_error_phone_is_driver">ይህ ስልክ ቁጥር በአሽከርካሪ መለያ ተመዝግቧል። ለመግባት የአሽከርካሪውን መተግበሪያ ይጠቀሙ።</string>
+    <string name="auth_error_rate_limited">በጣም ብዙ ጥያቄዎች ተልከዋል። እባክዎ ከመሞከርዎ በፊት ትንሽ ይጠብቁ።</string>
+    <string name="auth_error_sms_send_failed">SMS መላክ አልተቻለም። እባክዎ ቆይተው እንደገና ይሞክሩ።</string>
+    <string name="auth_error_permission_denied">ይህ መለያ የተሳፋሪ መተግበሪያውን ለመጠቀም ፈቃድ የለውም።</string>
+    <string name="auth_error_unauthenticated">እባክዎ እንደገና ይግቡ።</string>
+    <string name="auth_error_user_blocked">ይህ መለያ ታግዷል። እርዳታ ለማግኘት ድጋፍን ያነጋግሩ።</string>
+    <string name="auth_error_name_required">ለመቀጠል ስምዎን ያስገቡ።</string>
+    <string name="auth_error_unknown">ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።</string>
+</resources>

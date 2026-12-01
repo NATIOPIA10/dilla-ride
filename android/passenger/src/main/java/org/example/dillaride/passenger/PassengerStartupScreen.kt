@@ -20,6 +20,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -109,7 +110,7 @@ fun PassengerStartupScreen(onAnimationComplete: () -> Unit) {
         ) {
             Image(
                 painter = painterResource(id = R.drawable.dilla_ride_logo),
-                contentDescription = "Dilla Ride logo",
+                contentDescription = stringResource(R.string.brand_logo_description),
                 modifier = Modifier
                     .fillMaxSize()
                     .graphicsLayer {

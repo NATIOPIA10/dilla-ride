@@ -1,20 +1,24 @@
 package org.example.dillaride.passenger
 
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
+
 /**
  * Turns contract authentication error codes into messages people can understand.
  * Keep these codes aligned with docs/CONTRACT.md.
  */
+@Composable
 internal fun authErrorMessageForCode(errorCode: String): String = when (errorCode) {
-    "INVALID_PHONE" -> "Enter a valid phone number with country code."
-    "OTP_INVALID" -> "That code is incorrect. Check it and try again."
-    "OTP_EXPIRED" -> "That code has expired. Request a new code."
-    "OTP_ATTEMPTS_EXCEEDED" -> "Too many code attempts. Request a new code."
-    "PHONE_IS_DRIVER" -> "This phone number is registered to a driver. Use the driver app to sign in."
-    "RATE_LIMITED" -> "Too many requests. Please wait before trying again."
-    "SMS_SEND_FAILED" -> "We couldn't send the SMS. Please try again later."
-    "PERMISSION_DENIED" -> "This account does not have permission to use the passenger app."
-    "UNAUTHENTICATED" -> "Please sign in again."
-    "USER_BLOCKED" -> "This account is blocked. Contact support for help."
-    "NAME_REQUIRED" -> "Enter your name to continue."
-    else -> "Something went wrong. Please try again."
+    "INVALID_PHONE" -> stringResource(R.string.auth_error_invalid_phone)
+    "OTP_INVALID" -> stringResource(R.string.auth_error_otp_invalid)
+    "OTP_EXPIRED" -> stringResource(R.string.auth_error_otp_expired)
+    "OTP_ATTEMPTS_EXCEEDED" -> stringResource(R.string.auth_error_otp_attempts_exceeded)
+    "PHONE_IS_DRIVER" -> stringResource(R.string.auth_error_phone_is_driver)
+    "RATE_LIMITED" -> stringResource(R.string.auth_error_rate_limited)
+    "SMS_SEND_FAILED" -> stringResource(R.string.auth_error_sms_send_failed)
+    "PERMISSION_DENIED" -> stringResource(R.string.auth_error_permission_denied)
+    "UNAUTHENTICATED" -> stringResource(R.string.auth_error_unauthenticated)
+    "USER_BLOCKED" -> stringResource(R.string.auth_error_user_blocked)
+    "NAME_REQUIRED" -> stringResource(R.string.auth_error_name_required)
+    else -> stringResource(R.string.auth_error_unknown)
 }

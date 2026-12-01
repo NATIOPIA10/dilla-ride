@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -40,6 +41,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.core.os.LocaleListCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -73,12 +76,12 @@ fun PassengerAuthApp(authErrorCode: String? = null) {
     // Trim only the outside spaces; internal characters still need to match E.164.
     val normalizedPhoneNumber = phoneNumber.trim()
     val phoneNumberValidationMessage = when {
-        normalizedPhoneNumber.isEmpty() -> "Enter your phone number with country code."
+        normalizedPhoneNumber.isEmpty() -> stringResource(R.string.phone_validation_empty)
         !isValidE164PhoneNumber(normalizedPhoneNumber) ->
-            "Enter a valid international number, e.g. +2519XXXXXXXX."
+            stringResource(R.string.phone_validation_invalid)
         else -> null
     }
-    val authenticationErrorMessage = authErrorCode?.let(::authErrorMessageForCode)
+    val authenticationErrorMessage = authErrorCode?.let { authErrorMessageForCode(it) }
 
     val colors = lightColorScheme(
         primary = DillaColors.green,
@@ -107,6 +110,8 @@ fun PassengerAuthApp(authErrorCode: String? = null) {
                 verticalArrangement = Arrangement.Center
             ) {
                 BrandHeader()
+
+                PassengerLanguageSelector()
 
                 Spacer(modifier = Modifier.height(36.dp))
 
@@ -144,13 +149,56 @@ fun PassengerAuthApp(authErrorCode: String? = null) {
                 Spacer(modifier = Modifier.height(28.dp))
 
                 Text(
-                    text = "PASSENGER",
+                    text = stringResource(R.string.passenger_label),
                     color = DillaColors.secondaryInk,
                     fontSize = 11.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 2.sp
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun PassengerLanguageSelector() {
+    val selectedLanguage = AppCompatDelegate.getApplicationLocales()
+        .get(0)?.language ?: "en"
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Text(
+            text = stringResource(R.string.language_label),
+            color = DillaColors.secondaryInk,
+            fontSize = 13.sp
+        )
+        TextButton(
+            onClick = {
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags("en")
+                )
+            }
+        ) {
+            Text(
+                text = stringResource(R.string.language_english),
+                color = if (selectedLanguage == "en") DillaColors.green else DillaColors.secondaryInk,
+                fontWeight = if (selectedLanguage == "en") FontWeight.Bold else FontWeight.Normal
+            )
+        }
+        TextButton(
+            onClick = {
+                AppCompatDelegate.setApplicationLocales(
+                    LocaleListCompat.forLanguageTags("am")
+                )
+            }
+        ) {
+            Text(
+                text = stringResource(R.string.language_amharic),
+                color = if (selectedLanguage == "am") DillaColors.green else DillaColors.secondaryInk,
+                fontWeight = if (selectedLanguage == "am") FontWeight.Bold else FontWeight.Normal
+            )
         }
     }
 }
@@ -168,7 +216,7 @@ private fun BrandHeader() {
             ) {
                 Image(
                     painter = painterResource(id = R.drawable.dilla_ride_logo),
-                    contentDescription = "Dilla Ride logo",
+                    contentDescription = stringResource(R.string.brand_logo_description),
                     modifier = Modifier
                         .size(54.dp)
                         .clip(CircleShape),
@@ -180,7 +228,7 @@ private fun BrandHeader() {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
-            text = "DILLA RIDE",
+            text = stringResource(R.string.brand_title),
             color = DillaColors.ink,
             fontSize = 15.sp,
             fontWeight = FontWeight.Bold,
@@ -206,7 +254,7 @@ private fun PhoneNumberContent(
             horizontalAlignment = Alignment.Start
         ) {
             Text(
-                text = "Welcome to Dilla Ride",
+                text = stringResource(R.string.phone_welcome),
                 color = DillaColors.ink,
                 fontSize = 25.sp,
                 lineHeight = 31.sp,
@@ -216,7 +264,7 @@ private fun PhoneNumberContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Enter your phone number to get started.",
+                text = stringResource(R.string.phone_subtitle),
                 color = DillaColors.secondaryInk,
                 fontSize = 15.sp,
                 lineHeight = 22.sp
@@ -230,8 +278,8 @@ private fun PhoneNumberContent(
                 value = phoneNumber,
                 onValueChange = onPhoneNumberChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("Phone number") },
-                placeholder = { Text("+2519XXXXXXXX") },
+                label = { Text(stringResource(R.string.phone_label)) },
+                placeholder = { Text(stringResource(R.string.phone_placeholder)) },
                 isError = validationMessage != null,
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
@@ -251,7 +299,7 @@ private fun PhoneNumberContent(
             Spacer(modifier = Modifier.height(10.dp))
 
             Text(
-                text = validationMessage ?: "Include + and your country calling code.",
+                text = validationMessage ?: stringResource(R.string.phone_country_code_hint),
                 color = if (validationMessage == null) {
                     DillaColors.secondaryInk
                 } else {
@@ -263,7 +311,7 @@ private fun PhoneNumberContent(
             Spacer(modifier = Modifier.height(26.dp))
 
             PrimaryButton(
-                text = "Continue",
+                text = stringResource(R.string.continue_button),
                 enabled = isPhoneNumberValid,
                 onClick = onContinue
             )
@@ -291,7 +339,7 @@ private fun VerificationContent(
                 modifier = Modifier.align(Alignment.Start)
             ) {
                 Text(
-                    text = "← Edit phone number",
+                    text = stringResource(R.string.edit_phone_number),
                     color = DillaColors.green
                 )
             }
@@ -299,7 +347,7 @@ private fun VerificationContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Verify your number",
+                text = stringResource(R.string.otp_title),
                 color = DillaColors.ink,
                 fontSize = 25.sp,
                 lineHeight = 31.sp,
@@ -310,7 +358,7 @@ private fun VerificationContent(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Enter the six-digit code for $phoneNumber.",
+                text = stringResource(R.string.otp_instruction, phoneNumber),
                 color = DillaColors.secondaryInk,
                 fontSize = 14.sp,
                 lineHeight = 21.sp,
@@ -325,8 +373,8 @@ private fun VerificationContent(
                 value = verificationCode,
                 onValueChange = onCodeChange,
                 modifier = Modifier.fillMaxWidth(),
-                label = { Text("6-digit code") },
-                placeholder = { Text("•  •  •  •  •  •") },
+                label = { Text(stringResource(R.string.otp_label)) },
+                placeholder = { Text(stringResource(R.string.otp_placeholder)) },
                 isError = verificationCode.length != 6,
                 singleLine = true,
                 shape = RoundedCornerShape(18.dp),
@@ -347,7 +395,7 @@ private fun VerificationContent(
 
             if (verificationCode.length != 6) {
                 Text(
-                    text = "Enter all six digits.",
+                    text = stringResource(R.string.otp_validation_incomplete),
                     color = MaterialTheme.colorScheme.error,
                     fontSize = 12.sp
                 )
@@ -357,7 +405,7 @@ private fun VerificationContent(
 
             // UI only: verification is intentionally not connected to an authentication service.
             PrimaryButton(
-                text = "Verify",
+                text = stringResource(R.string.verify_button),
                 enabled = verificationCode.length == 6,
                 onClick = {}
             )
