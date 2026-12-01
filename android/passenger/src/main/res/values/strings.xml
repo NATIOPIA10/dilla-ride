@@ -33,4 +33,13 @@
     <string name="auth_error_user_blocked">This account is blocked. Contact support for help.</string>
     <string name="auth_error_name_required">Enter your name to continue.</string>
     <string name="auth_error_unknown">Something went wrong. Please try again.</string>
+
+    <string name="map_preview_placeholder">Map preview — not connected yet</string>
+    <string name="pickup_location_label">Pickup location</string>
+    <string name="pickup_location_hint">Enter pickup location</string>
+    <string name="destination_location_label">Destination</string>
+    <string name="destination_location_hint">Enter destination</string>
+    <string name="fare_estimate_title">Fare estimate</string>
+    <string name="fare_estimate_empty">Fare estimate will appear here</string>
+    <string name="request_ride_button">Request Ride</string>
 </resources>

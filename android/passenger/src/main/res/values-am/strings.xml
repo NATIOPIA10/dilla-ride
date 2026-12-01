@@ -33,4 +33,13 @@
     <string name="auth_error_user_blocked">ይህ መለያ ታግዷል። እርዳታ ለማግኘት ድጋፍን ያነጋግሩ።</string>
     <string name="auth_error_name_required">ለመቀጠል ስምዎን ያስገቡ።</string>
     <string name="auth_error_unknown">ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።</string>
+
+    <string name="map_preview_placeholder">የካርታ ቅድመ እይታ — ገና አልተገናኘም</string>
+    <string name="pickup_location_label">የመነሻ ቦታ</string>
+    <string name="pickup_location_hint">የመነሻ ቦታን ያስገቡ</string>
+    <string name="destination_location_label">መድረሻ</string>
+    <string name="destination_location_hint">መድረሻን ያስገቡ</string>
+    <string name="fare_estimate_title">የታሪፍ ግምት</string>
+    <string name="fare_estimate_empty">የታሪፍ ግምቱ እዚህ ይታያል</string>
+    <string name="request_ride_button">ጉዞ ይጠይቁ</string>
 </resources>
