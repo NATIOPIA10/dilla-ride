@@ -54,6 +54,11 @@ export const SosBoardView: React.FC<SosBoardViewProps> = ({ db, alarmMuted, onTo
 
   const openCount = db.sos_alerts.filter((s) => s.status === 'OPEN').length;
 
+  const mode = backend.getMode();
+  const sbStatus = backend.getSupabaseStatus();
+  const sosMissingOnSupabase =
+    mode === 'supabase' && sbStatus.missingTables.some((t) => t.startsWith('sos_alerts'));
+
   const handleAcknowledge = async (sosId: string) => {
     setErrorMsg(null);
     setNoticeMsg(null);
@@ -146,9 +151,27 @@ export const SosBoardView: React.FC<SosBoardViewProps> = ({ db, alarmMuted, onTo
         </div>
       </div>
 
+      {sosMissingOnSupabase && (
+        <div className="px-4 py-3 text-sm text-amber-900 dark:text-amber-200 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900 rounded-lg flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <span className="font-semibold">SOS backend not deployed on Supabase yet:</span> The{' '}
+            <span className="font-mono">sos_alerts</span> table and{' '}
+            <span className="font-mono">acknowledge_sos</span> /{' '}
+            <span className="font-mono">resolve_sos</span> RPC functions have not been created in Supabase yet. Switch to Sandbox mode to test SOS alerts locally.
+          </div>
+          <button
+            type="button"
+            onClick={() => backend.setMode('sandbox')}
+            className="px-3 py-1.5 text-xs font-semibold bg-amber-700 hover:bg-amber-600 text-white rounded-md whitespace-nowrap"
+          >
+            Switch to Sandbox Mode
+          </button>
+        </div>
+      )}
+
       {errorMsg && (
         <div className="px-4 py-3 text-sm text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900 rounded-lg">
-          Error code: <span className="font-mono font-semibold">{errorMsg}</span>
+          {errorMsg}
         </div>
       )}
 
