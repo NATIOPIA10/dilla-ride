@@ -66,8 +66,50 @@ function distanceToSegmentMeters(p: LatLng, a: LatLng, b: LatLng): number {
   return haversineMeters(p, { lat: a.lat + t * dx, lng: a.lng + t * dy });
 }
 
+function createEmptyLiveDatabase(): SandboxDatabase {
+  const seed = createSeedDatabase();
+  return {
+    profiles: [],
+    drivers: [],
+    driver_locations: [],
+    rides: [],
+    offers: [],
+    ride_pins: [],
+    payments: [],
+    disputes: [],
+    restricted_zones: [],
+    meeting_points: [],
+    weekly_statements: [],
+    audit_logs: [],
+    fare_configs: [],
+    settings: { ...seed.settings },
+    sos_alerts: [],
+    sos_track: [],
+  };
+}
+
+function formatSupabaseRpcError(
+  fnName: string,
+  error: { code?: string; message?: string }
+): Error {
+  const msg = error.message || '';
+  if (
+    error.code === 'PGRST202' ||
+    msg.includes('schema cache') ||
+    msg.includes('Could not find the function') ||
+    msg.includes('does not exist') ||
+    msg.includes('404')
+  ) {
+    return new Error(
+      `Backend function "${fnName}" is not deployed on Supabase yet. Ask your backend teammate (Robel) to deploy the remaining migrations/RPCs, or switch to Sandbox mode to test locally.`
+    );
+  }
+  return new Error(msg || `Failed to run ${fnName}`);
+}
+
 class DillaBackendService {
-  private db: SandboxDatabase = createSeedDatabase();
+  private sandboxDb: SandboxDatabase = createSeedDatabase();
+  private liveDb: SandboxDatabase = createEmptyLiveDatabase();
   private listeners = new Set<() => void>();
   private mode: BackendMode = 'sandbox';
   private adminId = '11111111-1111-4111-8111-111111111101';
@@ -81,6 +123,18 @@ class DillaBackendService {
     missingTables: [],
     authError: null,
   };
+
+  private get db(): SandboxDatabase {
+    return this.mode === 'supabase' ? this.liveDb : this.sandboxDb;
+  }
+
+  private set db(next: SandboxDatabase) {
+    if (this.mode === 'supabase') {
+      this.liveDb = next;
+    } else {
+      this.sandboxDb = next;
+    }
+  }
 
   constructor() {
     if (supabaseClient) {
@@ -132,7 +186,7 @@ class DillaBackendService {
   }
 
   resetSandbox(): void {
-    this.db = createSeedDatabase();
+    this.sandboxDb = createSeedDatabase();
     this.emit();
   }
 
@@ -252,9 +306,9 @@ class DillaBackendService {
       return false;
     };
 
-    // Support both Robel's `users` table (migration 2) and `profiles` alias
-    const usersRes = await supabaseClient.from('users').select('*');
-    const profilesFallback = usersRes.error ? await supabaseClient.from('profiles').select('*') : null;
+    // Support contract v2.0 `profiles` table with fallback to legacy `users`
+    const profilesRes = await supabaseClient.from('profiles').select('*');
+    const usersFallback = profilesRes.error ? await supabaseClient.from('users').select('*') : null;
 
     const [
       driversRes,
@@ -284,14 +338,16 @@ class DillaBackendService {
       supabaseClient.from('sos_track').select('*').order('at', { ascending: true }),
     ]);
 
-    const activeUsersRes = !usersRes.error ? usersRes : profilesFallback || usersRes;
-    if (checkRes(!usersRes.error ? 'users' : 'profiles', activeUsersRes.error) && activeUsersRes.data) {
-      this.db.profiles = activeUsersRes.data;
+    const activeProfilesRes = !profilesRes.error ? profilesRes : usersFallback || profilesRes;
+    if (checkRes(!profilesRes.error ? 'profiles' : 'users', activeProfilesRes.error) && activeProfilesRes.data) {
+      this.liveDb.profiles = activeProfilesRes.data;
+    } else {
+      this.liveDb.profiles = [];
     }
 
     if (checkRes('drivers', driversRes.error) && driversRes.data) {
-      // Normalize Robel's `motorcycle` JSONB column onto flat `plate`/`model`/`color` fields if present
-      this.db.drivers = driversRes.data.map((row: Record<string, unknown>) => {
+      // Normalize `motorcycle` JSONB column onto flat `plate`/`model`/`color` fields if present
+      this.liveDb.drivers = driversRes.data.map((row: Record<string, unknown>) => {
         const moto = (row.motorcycle as { plate?: string; model?: string; color?: string } | undefined) || {};
         return {
           ...row,
@@ -300,19 +356,23 @@ class DillaBackendService {
           color: (row.color as string) || moto.color || '',
         } as unknown as SandboxDatabase['drivers'][number];
       });
+    } else {
+      this.liveDb.drivers = [];
     }
 
-    if (checkRes('rides', ridesRes.error) && ridesRes.data) this.db.rides = ridesRes.data;
-    if (checkRes('payments', paymentsRes.error) && paymentsRes.data) this.db.payments = paymentsRes.data;
-    if (checkRes('disputes', disputesRes.error) && disputesRes.data) this.db.disputes = disputesRes.data;
-    if (checkRes('restricted_zones', zonesRes.error) && zonesRes.data) this.db.restricted_zones = zonesRes.data;
-    if (checkRes('meeting_points', pointsRes.error) && pointsRes.data) this.db.meeting_points = pointsRes.data;
-    if (checkRes('weekly_statements', statementsRes.error) && statementsRes.data) this.db.weekly_statements = statementsRes.data;
-    if (checkRes('audit_logs', logsRes.error) && logsRes.data) this.db.audit_logs = logsRes.data;
-    if (checkRes('fare_configs', faresRes.error) && faresRes.data) this.db.fare_configs = faresRes.data;
-    if (checkRes('settings', settingsRes.error) && settingsRes.data) this.db.settings = settingsRes.data;
-    if (checkRes('sos_alerts', sosRes.error) && sosRes.data) this.db.sos_alerts = sosRes.data;
-    if (checkRes('sos_track', trackRes.error) && trackRes.data) this.db.sos_track = trackRes.data;
+    this.liveDb.rides = checkRes('rides', ridesRes.error) && ridesRes.data ? ridesRes.data : [];
+    this.liveDb.payments = checkRes('payments', paymentsRes.error) && paymentsRes.data ? paymentsRes.data : [];
+    this.liveDb.disputes = checkRes('disputes', disputesRes.error) && disputesRes.data ? disputesRes.data : [];
+    this.liveDb.restricted_zones = checkRes('restricted_zones', zonesRes.error) && zonesRes.data ? zonesRes.data : [];
+    this.liveDb.meeting_points = checkRes('meeting_points', pointsRes.error) && pointsRes.data ? pointsRes.data : [];
+    this.liveDb.weekly_statements = checkRes('weekly_statements', statementsRes.error) && statementsRes.data ? statementsRes.data : [];
+    this.liveDb.audit_logs = checkRes('audit_logs', logsRes.error) && logsRes.data ? logsRes.data : [];
+    this.liveDb.fare_configs = checkRes('fare_configs', faresRes.error) && faresRes.data ? faresRes.data : [];
+    if (checkRes('settings', settingsRes.error) && settingsRes.data) {
+      this.liveDb.settings = settingsRes.data;
+    }
+    this.liveDb.sos_alerts = checkRes('sos_alerts', sosRes.error) && sosRes.data ? sosRes.data : [];
+    this.liveDb.sos_track = checkRes('sos_track', trackRes.error) && trackRes.data ? trackRes.data : [];
 
     this.supabaseStatus = {
       ...this.supabaseStatus,
@@ -360,7 +420,7 @@ class DillaBackendService {
   }): Promise<{ uid: string }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.functions.invoke('create-driver', { body: input });
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('create-driver', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -436,7 +496,7 @@ class DillaBackendService {
   async approveDriver(input: { uid: string; approval: DriverApproval }): Promise<{ approval: DriverApproval }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('approve_driver', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('approve_driver', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -454,7 +514,7 @@ class DillaBackendService {
   async blockUser(input: { uid: string; blocked: boolean; reason: string }): Promise<{ status: 'ACTIVE' | 'BLOCKED' }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.functions.invoke('block-user', { body: input });
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('block-user', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -488,7 +548,7 @@ class DillaBackendService {
   }): Promise<{ version: number }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('update_fare_config', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('update_fare_config', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -537,7 +597,7 @@ class DillaBackendService {
   async updateSettings(patch: Partial<Settings>): Promise<{ updated_at: string }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('update_settings', patch);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('update_settings', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -572,7 +632,7 @@ class DillaBackendService {
   }): Promise<{ zone_id: string }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('save_restricted_zone', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('save_restricted_zone', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -622,7 +682,7 @@ class DillaBackendService {
   }): Promise<{ point_id: string }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('save_meeting_point', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('save_meeting_point', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -664,7 +724,7 @@ class DillaBackendService {
   }): Promise<{ status: 'RESOLVED' }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('resolve_dispute', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('resolve_dispute', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -765,7 +825,7 @@ class DillaBackendService {
   async closeStalledRide(input: { ride_id: string; note: string }): Promise<{ status: 'CANCELLED' }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('close_stalled_ride', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('close_stalled_ride', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -824,7 +884,7 @@ class DillaBackendService {
       const { data, error } = await supabaseClient.rpc('mark_commission_paid', {
         statement_id: `${input.driver_id}_${input.week_id}`,
       });
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('mark_commission_paid', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -856,7 +916,7 @@ class DillaBackendService {
   async acknowledgeSos(input: { sos_id: string }): Promise<{ status: 'ACKNOWLEDGED' }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('acknowledge_sos', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('acknowledge_sos', error);
       await this.syncFromSupabase();
       return data;
     }
@@ -890,7 +950,7 @@ class DillaBackendService {
   }): Promise<{ status: 'RESOLVED' }> {
     if (this.mode === 'supabase' && supabaseClient) {
       const { data, error } = await supabaseClient.rpc('resolve_sos', input);
-      if (error) throw new Error(error.message);
+      if (error) throw formatSupabaseRpcError('resolve_sos', error);
       await this.syncFromSupabase();
       return data;
     }
