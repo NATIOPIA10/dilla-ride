@@ -99,6 +99,79 @@ class ContractModelsSerializationTest {
     }
 
     @Test
+    fun sectionTwoEnumsEncodeAndDecodeContractValues() {
+        assertEnumValues(Role.serializer(), Role.values(), listOf("PASSENGER", "DRIVER", "ADMIN"))
+        assertEnumValues(UserStatus.serializer(), UserStatus.values(), listOf("ACTIVE", "BLOCKED"))
+        assertEnumValues(DriverApproval.serializer(), DriverApproval.values(), listOf("PENDING", "APPROVED", "REJECTED"))
+        assertEnumValues(
+            DriverAvailability.serializer(),
+            DriverAvailability.values(),
+            listOf("OFFLINE", "READY", "ON_RIDE", "PAYMENT_PENDING")
+        )
+        assertEnumValues(
+            RideStatus.serializer(),
+            RideStatus.values(),
+            listOf(
+                "REQUESTED",
+                "SEARCHING",
+                "DRIVER_ACCEPTED",
+                "ARRIVED_AT_PICKUP",
+                "IN_PROGRESS",
+                "COMPLETED",
+                "CANCELLED",
+                "NO_DRIVER_FOUND",
+                "EXPIRED"
+            )
+        )
+        assertEnumValues(CancelledBy.serializer(), CancelledBy.values(), listOf("PASSENGER", "DRIVER", "ADMIN", "SYSTEM"))
+        assertEnumValues(
+            CancelReason.serializer(),
+            CancelReason.values(),
+            listOf("PASSENGER_CHANGED_MIND", "DRIVER_UNAVAILABLE", "PASSENGER_NO_SHOW", "SAFETY", "OTHER")
+        )
+        assertEnumValues(CompletedBy.serializer(), CompletedBy.values(), listOf("DRIVER", "PASSENGER"))
+        assertEnumValues(
+            PaymentStatus.serializer(),
+            PaymentStatus.values(),
+            listOf("PENDING_DRIVER_CONFIRMATION", "PAID", "DISPUTED")
+        )
+        assertEnumValues(DisputeType.serializer(), DisputeType.values(), listOf("PASSENGER_REPORT", "DRIVER_DIFFERENCE"))
+        assertEnumValues(DisputeStatus.serializer(), DisputeStatus.values(), listOf("OPEN", "RESOLVED"))
+        assertEnumValues(
+            DisputeOutcome.serializer(),
+            DisputeOutcome.values(),
+            listOf("FULL_FARE_CONFIRMED", "REDUCED_FARE_CONFIRMED", "DRIVER_AT_FAULT")
+        )
+        assertEnumValues(StatementStatus.serializer(), StatementStatus.values(), listOf("UNPAID", "PAID"))
+        assertEnumValues(ZoneType.serializer(), ZoneType.values(), listOf("AREA", "ROAD"))
+        assertEnumValues(SosStatus.serializer(), SosStatus.values(), listOf("OPEN", "ACKNOWLEDGED", "RESOLVED"))
+        assertEnumValues(SosRaisedBy.serializer(), SosRaisedBy.values(), listOf("PASSENGER", "DRIVER", "SYSTEM"))
+        assertEnumValues(
+            SosTrigger.serializer(),
+            SosTrigger.values(),
+            listOf("USER_BUTTON", "SAFETY_CHECK_NO_RESPONSE", "LONG_STOP", "DISCONNECT_TIMEOUT")
+        )
+        assertEnumValues(
+            SosOutcome.serializer(),
+            SosOutcome.values(),
+            listOf("SAFE", "POLICE_CONTACTED", "AMBULANCE_CONTACTED", "FALSE_ALARM", "OTHER")
+        )
+    }
+
+    private fun <T : Enum<T>> assertEnumValues(
+        serializer: kotlinx.serialization.KSerializer<T>,
+        values: Array<T>,
+        expectedNames: List<String>
+    ) {
+        assertEquals(expectedNames, values.map { it.name })
+        values.zip(expectedNames).forEach { (value, name) ->
+            val encoded = json.encodeToString(serializer, value)
+            assertEquals("\"$name\"", encoded)
+            assertEquals(value, json.decodeFromString(serializer, encoded))
+        }
+    }
+
+    @Test
     fun decodingRestoresRequestAndFareResponseValues() {
         val requestJson =
             """{"request_id":"request-2","pickup":{"lat":6.4,"lng":38.3,"address":"Start"},"destination":{"lat":6.5,"lng":38.4,"address":"End"},"expected_fare_santim":3500,"previous_ride_id":"ride-previous"}"""

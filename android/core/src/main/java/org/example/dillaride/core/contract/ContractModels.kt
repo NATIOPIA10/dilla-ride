@@ -101,3 +101,136 @@ enum class OfferStatus {
     TIMED_OUT,
     CANCELLED
 }
+
+@Serializable
+enum class Role {
+    PASSENGER,
+    DRIVER,
+    ADMIN
+}
+
+@Serializable
+enum class UserStatus {
+    ACTIVE,
+    BLOCKED
+}
+
+@Serializable
+enum class DriverApproval {
+    PENDING,
+    APPROVED,
+    REJECTED
+}
+
+@Serializable
+enum class DriverAvailability {
+    OFFLINE,
+    READY,
+    ON_RIDE,
+    PAYMENT_PENDING
+}
+
+@Serializable
+enum class RideStatus {
+    REQUESTED,
+    SEARCHING,
+    DRIVER_ACCEPTED,
+    ARRIVED_AT_PICKUP,
+    IN_PROGRESS,
+    COMPLETED,
+    CANCELLED,
+    NO_DRIVER_FOUND,
+    EXPIRED
+}
+
+@Serializable
+enum class CancelledBy {
+    PASSENGER,
+    DRIVER,
+    ADMIN,
+    SYSTEM
+}
+
+@Serializable
+enum class CancelReason {
+    PASSENGER_CHANGED_MIND,
+    DRIVER_UNAVAILABLE,
+    PASSENGER_NO_SHOW,
+    SAFETY,
+    OTHER
+}
+
+@Serializable
+enum class CompletedBy {
+    DRIVER,
+    PASSENGER
+}
+
+@Serializable
+enum class PaymentStatus {
+    PENDING_DRIVER_CONFIRMATION,
+    PAID,
+    DISPUTED
+}
+
+@Serializable
+enum class DisputeType {
+    PASSENGER_REPORT,
+    DRIVER_DIFFERENCE
+}
+
+@Serializable
+enum class DisputeStatus {
+    OPEN,
+    RESOLVED
+}
+
+@Serializable
+enum class DisputeOutcome {
+    FULL_FARE_CONFIRMED,
+    REDUCED_FARE_CONFIRMED,
+    DRIVER_AT_FAULT
+}
+
+@Serializable
+enum class StatementStatus {
+    UNPAID,
+    PAID
+}
+
+@Serializable
+enum class ZoneType {
+    AREA,
+    ROAD
+}
+
+@Serializable
+enum class SosStatus {
+    OPEN,
+    ACKNOWLEDGED,
+    RESOLVED
+}
+
+@Serializable
+enum class SosRaisedBy {
+    PASSENGER,
+    DRIVER,
+    SYSTEM
+}
+
+@Serializable
+enum class SosTrigger {
+    USER_BUTTON,
+    SAFETY_CHECK_NO_RESPONSE,
+    LONG_STOP,
+    DISCONNECT_TIMEOUT
+}
+
+@Serializable
+enum class SosOutcome {
+    SAFE,
+    POLICE_CONTACTED,
+    AMBULANCE_CONTACTED,
+    FALSE_ALARM,
+    OTHER
+}
