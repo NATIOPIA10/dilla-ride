@@ -34,7 +34,13 @@
     <string name="auth_error_name_required">ለመቀጠል ስምዎን ያስገቡ።</string>
     <string name="auth_error_unknown">ችግር ተፈጥሯል። እባክዎ እንደገና ይሞክሩ።</string>
 
-    <string name="map_preview_placeholder">የካርታ ቅድመ እይታ — ገና አልተገናኘም</string>
+    <string name="home_greeting">ወዴት መሄድ ይፈልጋሉ?</string>
+    <string name="home_greeting_supporting">በዲላ ውስጥ የሞተር ሳይክል ጉዞ ይያዙ።</string>
+    <string name="notifications_description">የማሳወቂያ አዶ ምሳሌ</string>
+    <string name="profile_placeholder_description">የመገለጫ አቫታር ቦታ ያዥ</string>
+    <string name="map_preview_placeholder">የካርታ ቅድመ እይታ • እውነተኛው ካርታ በኋላ ይጨመራል</string>
+    <string name="map_preview_accessibility">የካርታ ቅድመ እይታ፤ ቀጥታ ካርታው ገና አልተገናኘም።</string>
+    <string name="map_marker_description">የጌጥ ካርታ ምልክት</string>
     <string name="pickup_location_label">የመነሻ ቦታ</string>
     <string name="pickup_location_hint">የመነሻ ቦታን ያስገቡ</string>
     <string name="destination_location_label">መድረሻ</string>
